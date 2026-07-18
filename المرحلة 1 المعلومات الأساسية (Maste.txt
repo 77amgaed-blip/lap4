@@ -80,3 +80,7 @@
 المرحلة 11: POS والولاء
 ├── POS_Sessions            ← يعتمد على: Users, Stock_Data
 └── Loyalty_Points          ← يعتمد على: Customers
+
+
+amgad sadiq Aldaly
+
