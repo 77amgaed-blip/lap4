@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مخطط قاعدة بيانات نظام المبيعات</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        h2 { text-align: center; color: #e94560; margin-bottom: 5px; font-size: 22px; }
+        p.subtitle { text-align: center; color: #aaa; font-size: 13px; margin-bottom: 20px; }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .category-card {
+            border-radius: 16px;
+            padding: 15px;
+            min-width: 280px;
+            max-width: 320px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid;
+        }
+        .category-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+        }
+        
+        .table-item {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 6px;
+            transition: 0.2s;
+            background: rgba(255,255,255,0.1);
+        }
+        .table-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(-3px);
+        }
+        .table-item span:first-child { font-weight: bold; }
+        .table-item span:last-child { font-size: 11px; color: #ccc; margin-right: 8px; }
+        
+        /* ألوان الفئات */
+        .master { background: linear-gradient(145deg, #0d47a1, #1565c0); border-color: #42a5f5; }
+        .master h3 { color: #bbdefb; }
+        .master .table-item span:first-child { color: #90caf9; }
+        
+        .settings { background: linear-gradient(145deg, #4a148c, #6a1b9a); border-color: #ab47bc; }
+        .settings h3 { color: #e1bee7; }
+        .settings .table-item span:first-child { color: #ce93d8; }
+        
+        .products { background: linear-gradient(145deg, #1b5e20, #2e7d32); border-color: #66bb6a; }
+        .products h3 { color: #c8e6c9; }
+        .products .table-item span:first-child { color: #a5d6a7; }
+        
+        .buy { background: linear-gradient(145deg, #bf360c, #d84315); border-color: #ff8a65; }
+        .buy h3 { color: #ffccbc; }
+        .buy .table-item span:first-child { color: #ffab91; }
+        
+        .sales { background: linear-gradient(145deg, #00695c, #00897b); border-color: #4db6ac; }
+        .sales h3 { color: #b2dfdb; }
+        .sales .table-item span:first-child { color: #80cbc4; }
+        
+        .returns { background: linear-gradient(145deg, #f57f17, #f9a825); border-color: #fff176; }
+        .returns h3 { color: #fff9c4; }
+        .returns .table-item span:first-child { color: #fff59d; }
+        
+        .stock { background: linear-gradient(145deg, #37474f, #455a64); border-color: #90a4ae; }
+        .stock h3 { color: #cfd8dc; }
+        .stock .table-item span:first-child { color: #b0bec5; }
+        
+        .emp { background: linear-gradient(145deg, #6a1b9a, #8e24aa); border-color: #ce93d8; }
+        .emp h3 { color: #e1bee7; }
+        .emp .table-item span:first-child { color: #ce93d8; }
+        
+        .expense { background: linear-gradient(145deg, #c62828, #d32f2f); border-color: #ef5350; }
+        .expense h3 { color: #ffcdd2; }
+        .expense .table-item span:first-child { color: #ef9a9a; }
+        
+        .reports { background: linear-gradient(145deg, #e65100, #ef6c00); border-color: #ff9800; }
+        .reports h3 { color: #ffe0b2; }
+        .reports .table-item span:first-child { color: #ffcc80; }
+        
+        .users { background: linear-gradient(145deg, #1a237e, #283593); border-color: #5c6bc0; }
+        .users h3 { color: #c5cae9; }
+        .users .table-item span:first-child { color: #9fa8da; }
+        
+        .alerts { background: linear-gradient(145deg, #004d40, #00695c); border-color: #4db6ac; }
+        .alerts h3 { color: #b2dfdb; }
+        .alerts .table-item span:first-child { color: #80cbc4; }
+        
+        /* لوحة التفاصيل */
+        #detail-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.95);
+            border: 2px solid #e94560;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        #detail-panel h4 { color: #e94560; font-size: 18px; margin-bottom: 10px; }
+        #detail-panel .purpose { color: #90caf9; font-size: 15px; margin: 6px 0; }
+        #detail-panel .why { color: #a5d6a7; font-size: 14px; margin: 6px 0; }
+        #detail-panel .note { color: #ffcc80; font-size: 13px; margin: 6px 0; }
+        #detail-panel .fields { color: #ce93d8; font-size: 12px; margin: 6px 0; }
+        #detail-panel button {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 16px;
+            cursor: pointer;
+            float: left;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-right: 5px;
+        }
+        .badge-no-relation { background: #ff9800; color: #000; }
+        .badge-master { background: #42a5f5; color: #fff; }
+    </style>
+</head>
+<body>
+
+<h2>🗄️ مخطط قاعدة بيانات نظام المبيعات ERP</h2>
+<p class="subtitle">71 جدول | اضغط على أي جدول لرؤية تفاصيله</p>
+
+<div class="container">
+
+<!-- المعلومات الأساسية -->
+<div class="category-card master">
+    <h3>📋 المعلومات الأساسية (Master)</h3>
+    <div class="table-item" onclick="showDetail('Unit','وحدات القياس (قطعة، كيلو، لتر...)','كل منتج يُباع بوحدة قياس','لا يعتمد على أحد','Unit_ID, Unit_Name, Unit_Code')">
+        <span>Unit</span> <span>وحدات القياس</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Products_Group','تصنيف المنتجات هرمياً','تنظيم: إلكترونيات > موبايلات > سامسونج','يعتمد على نفسه (Parent_Group_ID)','Group_ID, Group_Name, Parent_Group_ID')">
+        <span>Products_Group</span> <span>مجموعات المنتجات</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Store','المخازن والمستودعات','فرع رئيسي، فرع شمال، مستودع...','لا يعتمد على أحد','Store_ID, Store_Name, Store_Address')">
+        <span>Store</span> <span>المخازن</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Stock_Data','الخزائن والبنوك (الصناديق)','أين تجلس الفلوس: صندوق، بنك الراجحي...','لا يعتمد على أحد','Stock_ID, Stock_Name, Current_Balance')">
+        <span>Stock_Data</span> <span>الخزائن والبنوك</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Customers','بيانات العملاء','من يشتري منك؟ تتبع رصيده وحده الائتمان','لا يعتمد على أحد','Cust_ID, Cust_Name, Credit_Limit, Current_Balance')">
+        <span>Customers</span> <span>العملاء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Suppliers','بيانات الموردين','من تشتري منه؟ تتبع ديونك له','لا يعتمد على أحد','Sup_ID, Sup_Name, Credit_Limit, Current_Balance')">
+        <span>Suppliers</span> <span>الموردين</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Employee','بيانات الموظفين','الكاشير، المندوب، المدير','لا يعتمد على أحد','Emp_ID, Emp_Name, Salary, Commission_Rate')">
+        <span>Employee</span> <span>الموظفين</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Deserved_Type','أنواع المصروفات','إيجار، كهرباء، ماء، إعلانات...','لا يعتمد على أحد','Des_ID, Name')">
+        <span>Deserved_Type</span> <span>أنواع المصروفات</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Tax_Settings','إعدادات الضرائب','ضريبة القيمة المضافة 15%','لا يعتمد على أحد','Tax_ID, Tax_Rate, IsDefault')">
+        <span>Tax_Settings</span> <span>الضرائب</span>
+    </div>
+    <div style="margin-top:10px; font-size:11px; color:#90caf9; text-align:center;">⬇️ يُبنى عليها كل شيء</div>
+</div>
+
+<!-- الإعدادات -->
+<div class="category-card settings">
+    <h3>⚙️ الإعدادات والنظام <span class="badge badge-no-relation">لا علاقات</span></h3>
+    <div class="table-item" onclick="showDetail('System_Settings','إعدادات النظام العامة','اسم الشركة، العملة، بادئة الفواتير...','🔒 جدول مستقل - لا علاقات','Setting_Key, Setting_Value')">
+        <span>System_Settings</span> <span>إعدادات النظام</span>
+    </div>
+    <div class="table-item" onclick="showDetail('OrderPrintData','بيانات طباعة الفواتير','الشعار، اسم الشركة، العنوان، التذييل...','🔒 جدول مستقل - لا علاقات','Company_Name, Logo, Footer_Note')">
+        <span>OrderPrintData</span> <span>طباعة الفواتير</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Currency','أسعار الصرف','ريال، دولار، يورو...','🔒 جدول مستقل - لا علاقات','Currency_Code, Exchange_Rate')">
+        <span>Currency</span> <span>العملات</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Loyalty_Settings','إعدادات نقاط الولاء','كل كم ريال = نقطة؟','🔒 جدول مستقل - لا علاقات','Points_Per_Amount, Min_Redeem')">
+        <span>Loyalty_Settings</span> <span>نقاط الولاء</span>
+    </div>
+</div>
+
+<!-- المنتجات -->
+<div class="category-card products">
+    <h3>📦 المنتجات والمخزون</h3>
+    <div class="table-item" onclick="showDetail('Products','بطاقة الصنف/المنتج','اسم، باركود، سعر شراء، سعر بيع، كمية','يعتمد على: Products_Group, Unit, Tax_Settings','Pro_ID, Pro_Name, Barcode, Buy_Price, Sale_Price')">
+        <span>Products</span> <span>المنتجات الرئيسي</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Products_Unit','وحدات بديلة للمنتج','قطعة / كرتونة(12) / شوال(50كيلو)','يعتمد على: Products, Unit','Pro_ID, Unit_ID, QtyINmain')">
+        <span>Products_Unit</span> <span>وحدات البديلة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Products_Qty','كمية المنتج في كل مخزن','مخزن رئيسي: 100، فرع شمال: 50','يعتمد على: Products, Store','Pro_ID, Store_ID, Qty, Available_Qty')">
+        <span>Products_Qty</span> <span>كميات المخازن</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Inventory_Ledger','سجل حركات المخزون','تاريخي - كل دخول/خروج للمخزون','يعتمد على: Products, Store, Users','Ledger_ID, Transaction_Type, Qty_In, Qty_Out')">
+        <span>Inventory_Ledger</span> <span>دفتر المخزون</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Products_Transfire','تحويلات بين المخازن','نقل منتج من مستودع إلى فرع','يعتمد على: Products, Store, Unit, Users','Pro_ID, Store_From, Store_To, Qty')">
+        <span>Products_Transfire</span> <span>تحويل المخازن</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Products_OutStore','إخراج من المخزون','إتلاف، استهلاك، هبة، عينات','يعتمد على: Products, Store, Unit, Users','Pro_ID, Store_ID, Out_Type, Reason')">
+        <span>Products_OutStore</span> <span>إخراج المخزون</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Random_Barcode','باركودات عشوائية','للمنتجات بدون باركود ثابت','يعتمد على: Products','Barcode, IsUsed')">
+        <span>Random_Barcode</span> <span>باركود عشوائي</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Barcode_Print','سجل طباعة الباركود','من طبع كم لاصق لأي منتج','يعتمد على: Products, Users','Pro_ID, Print_Qty, Print_Date')">
+        <span>Barcode_Print</span> <span>طباعة باركود</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Price_History','سجل تغييرات الأسعار','سعر الشراء كان 10 صار 12','يعتمد على: Products, Users','Old_Buy_Price, New_Buy_Price, Change_Date')">
+        <span>Price_History</span> <span>تاريخ الأسعار</span>
+    </div>
+</div>
+
+<!-- المشتريات -->
+<div class="category-card buy">
+    <h3>🛒 المشتريات</h3>
+    <div class="table-item" onclick="showDetail('Buy_Header','رأس فاتورة المشتريات','الإجماليات: المورد، التاريخ، المبلغ الكلي','يعتمد على: Suppliers, Users, Stock_Data','Order_ID, Sup_ID, TotalOrder, Madfou3, Baky')">
+        <span>Buy_Header</span> <span>رأس الفاتورة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Buy_Details','تفاصيل فاتورة المشتريات','كل صنف: كمية، سعر، خصم...','يعتمد على: Buy_Header, Products, Unit','Order_ID, Pro_ID, Qty, Buy_Price, Total')">
+        <span>Buy_Details</span> <span>تفاصيل الفاتورة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Supplier_Payments','مدفوعات للموردين','دفع جزء من دين لمورد','يعتمد على: Suppliers, Stock_Data, Users','Sup_ID, Amount, Payment_Date')">
+        <span>Supplier_Payments</span> <span>مدفوعات الموردين</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Supplier_Money','مستحقات الموردين (الديون)','المورد فلان علينا كم؟ متى يستحق؟','يعتمد على: Suppliers, Buy_Header','Sup_ID, Amount, Remaining_Amount, Due_Date')">
+        <span>Supplier_Money</span> <span>ديون الموردين</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Purchase_Orders','طلبات الشراء','نطلب بضاعة من مورد (لم تصل بعد)','يعتمد على: Suppliers, Users','PO_Code, Sup_ID, Expected_Delivery')">
+        <span>Purchase_Orders</span> <span>طلبات الشراء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Purchase_Order_Details','تفاصيل طلب الشراء','الأصناف المطلوبة في طلب الشراء','يعتمد على: Purchase_Orders, Products','PO_ID, Pro_ID, Qty, Received_Qty')">
+        <span>Purchase_Order_Details</span> <span>تفاصيل الطلب</span>
+    </div>
+</div>
+
+<!-- المبيعات -->
+<div class="category-card sales">
+    <h3>💰 المبيعات</h3>
+    <div class="table-item" onclick="showDetail('Sales_Header','رأس فاتورة المبيعات','العميل، الكاشير، الإجماليات','يعتمد على: Customers, Users, Employee, Stock_Data','Order_ID, Cust_ID, TotalOrder, Madfou3, Baky')">
+        <span>Sales_Header</span> <span>رأس الفاتورة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Sales_Details','تفاصيل فاتورة المبيعات','كل صنف: كمية، سعر، ربح...','يعتمد على: Sales_Header, Products, Unit','Order_ID, Pro_ID, Qty, Price, Profit')">
+        <span>Sales_Details</span> <span>تفاصيل الفاتورة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Customer_Payments','مدفوعات من العملاء','العميل دفع جزء من دينه','يعتمد على: Customers, Stock_Data, Users','Cust_ID, Amount, Payment_Date')">
+        <span>Customer_Payments</span> <span>مدفوعات العملاء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Customer_Money','مستحقات العملاء (الذمم)','العميل فلان عليه كم؟ متى يستحق؟','يعتمد على: Customers, Sales_Header','Cust_ID, Amount, Remaining_Amount, Due_Date')">
+        <span>Customer_Money</span> <span>ديون العملاء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Sales_Rb7h','سجل الأرباح التفصيلي','كل صنف ربحه كم؟ هامش الربح %','يعتمد على: Sales_Header, Products, Users','Profit_PerUnit, Total_Profit, Profit_Margin')">
+        <span>Sales_Rb7h</span> <span>الأرباح</span>
+    </div>
+    <div class="table-item" onclick="showDetail('POS_Sessions','جلسات نقاط البيع','الكاشير فتح الصندوق، باع كم؟','يعتمد على: Users, Stock_Data','Opening_Cash, Total_Sales, Actual_Cash')">
+        <span>POS_Sessions</span> <span>جلسات البيع</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Loyalty_Points','نقاط ولاء العملاء','كل شراء = نقاط = خصم لاحق','يعتمد على: Customers','Points_Earned, Points_Balance')">
+        <span>Loyalty_Points</span> <span>نقاط الولاء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Discount_Campaigns','حملات الخصم','عرض: خصم 20% من تاريخ X إلى Y','لا يعتمد على أحد (ثم Discount_Campaign_Products)','Campaign_Name, Discount_Value, Start_Date')">
+        <span>Discount_Campaigns</span> <span>حملات الخصم</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Discount_Campaign_Products','منتجات حملة الخصم','أي منتجات مشمولة في العرض؟','يعتمد على: Discount_Campaigns, Products','Campaign_ID, Pro_ID')">
+        <span>Discount_Campaign_Products</span> <span>منتجات العرض</span>
+    </div>
+</div>
+
+<!-- المرتجعات -->
+<div class="category-card returns">
+    <h3>🔄 المرتجعات</h3>
+    <div class="table-item" onclick="showDetail('Returns_Header','رأس فاتورة المرتجع','عميل رد منتج، أو نحن ردنا لمورد','يعتمد على: Customers, Suppliers, Users, Stock_Data','Order_Type, Ref_Order_ID, TotalOrder')">
+        <span>Returns_Header</span> <span>رأس المرتجع</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Returns_Details','تفاصيل المرتجع','الأصناف المرتجعة وأسبابها','يعتمد على: Returns_Header, Products, Unit','Pro_ID, Qty, Return_Reason')">
+        <span>Returns_Details</span> <span>تفاصيل المرتجع</span>
+    </div>
+</div>
+
+<!-- الخزائن -->
+<div class="category-card stock">
+    <h3>🏦 الخزائن والبنوك</h3>
+    <div class="table-item" onclick="showDetail('Sanad_Kabd','سند قبض (استلام نقدية)','استلمنا فلوس من عميل','يعتمد على: Stock_Data, Users','Name, From_, Price, Stock_ID')">
+        <span>Sanad_Kabd</span> <span>سند قبض</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Sanad_Sarf','سند صرف (دفع نقدية)','دفعنا فلوس لمورد أو مصروف','يعتمد على: Stock_Data, Users','Name, To_, Price, Stock_ID')">
+        <span>Sanad_Sarf</span> <span>سند صرف</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Stock_Ledger','سجل حركات الخزينة','تاريخي - كل حركة مالية','يعتمد على: Stock_Data, Users','Debit, Credit, Balance')">
+        <span>Stock_Ledger</span> <span>دفتر الخزينة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Stock_Insert','إيداع في الخزينة','إيداع نقدي أو شيك','يعتمد على: Stock_Data, Users','Stock_ID, Money, Type')">
+        <span>Stock_Insert</span> <span>إيداع</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Stock_Pull','سحب من الخزينة','سحب نقدي من الصندوق','يعتمد على: Stock_Data, Users','Stock_ID, Money, Type')">
+        <span>Stock_Pull</span> <span>سحب</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Stock_Transfire','تحويل بين الخزائن','نقل فلوس من صندوق إلى بنك','يعتمد على: Stock_Data, Users','From_, To_, Money')">
+        <span>Stock_Transfire</span> <span>تحويل خزائن</span>
+    </div>
+    <div class="table-item" onclick="showDetail('StockBank_Transfire','تحويل بنك/خزينة','إيداع/سحب بين الصندوق والبنك','يعتمد على: Stock_Data, Users','From_Stock_ID, To_Stock_ID, Money')">
+        <span>StockBank_Transfire</span> <span>تحويل بنكي</span>
+    </div>
+</div>
+
+<!-- الموظفين -->
+<div class="category-card emp">
+    <h3>👥 الموظفين</h3>
+    <div class="table-item" onclick="showDetail('Employee_BorrowMoney','سلف نقدية للموظفين','الموظف سلف 500 ريال','يعتمد على: Employee, Users','Emp_ID, Price, Remaining_Amount')">
+        <span>Employee_BorrowMoney</span> <span>سلف نقدية</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Employee_BorrowItems','سلف أصناف للموظفين','أعطينا موظف لابتوب','يعتمد على: Employee, Products, Unit, Users','Emp_ID, Item_ID, Qty, IsReturned')">
+        <span>Employee_BorrowItems</span> <span>سلف أصناف</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Employee_Salary','كشوف الرواتب','راتب كل موظف كل شهر','يعتمد على: Employee, Stock_Data, Users','Base_Salary, Total_Bonus, Safy_Salary')">
+        <span>Employee_Salary</span> <span>الرواتب</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Employee_SalaryMinus','خصومات الموظفين','تأخير، غياب، مخالفة','يعتمد على: Employee, Employee_Salary, Users','Price, Deduction_Type, Salary_ID')">
+        <span>Employee_SalaryMinus</span> <span>الخصومات</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Employee_Bonus','مكافآت الموظفين','عمولة، حافز، مكافأة','يعتمد على: Employee, Employee_Salary, Stock_Data, Users','Bonus_Amount, Bonus_Type, Salary_ID')">
+        <span>Employee_Bonus</span> <span>المكافآت</span>
+    </div>
+</div>
+
+<!-- المصروفات -->
+<div class="category-card expense">
+    <h3>💸 المصروفات</h3>
+    <div class="table-item" onclick="showDetail('Deserved','المصروفات/المستحقات','إيجار، كهرباء، ماء، صيانة...','يعتمد على: Deserved_Type, Stock_Data, Users','Type_ID, Price, IsPaid')">
+        <span>Deserved</span> <span>المصروفات</span>
+    </div>
+</div>
+
+<!-- التقارير -->
+<div class="category-card reports">
+    <h3>📊 التقارير والضرائب</h3>
+    <div class="table-item" onclick="showDetail('Taxes_Report','تقرير الضرائب','للحكومة - ضريبة القيمة المضافة','يعتمد على: Suppliers, Customers, Users','Total_Order, Total_Tax, Tax_Rate')">
+        <span>Taxes_Report</span> <span>الضرائب</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Customer_Report','تقرير حركات العملاء','ملخص كل حركة لكل عميل','يعتمد على: Customers, Users','Cust_ID, Order_Type, Price')">
+        <span>Customer_Report</span> <span>حركات العملاء</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Supplier_Report','تقرير حركات الموردين','ملخص كل حركة لكل مورد','يعتمد على: Suppliers, Users','Sup_ID, Order_Type, Price')">
+        <span>Supplier_Report</span> <span>حركات الموردين</span>
+    </div>
+</div>
+
+<!-- المستخدمين -->
+<div class="category-card users">
+    <h3>🔐 المستخدمين والصلاحيات</h3>
+    <div class="table-item" onclick="showDetail('Users','مستخدمي النظام','مدير، كاشير، محاسب...','يعتمد على: Employee, Stock_Data','User_Name, Type, Stock_ID, Emp_ID')">
+        <span>Users</span> <span>المستخدمون</span>
+    </div>
+    <div class="table-item" onclick="showDetail('User_Permissions','الصلاحيات الجديدة','Module-Based: عرض، إضافة، تعديل، حذف','يعتمد على: Users','Module_Name, Permission_View, Permission_Add')">
+        <span>User_Permissions</span> <span>الصلاحيات الجديدة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('User_Buy..User_Report','الصلاحيات القديمة (11 جدول)','للتوافق مع النظام القديم','كلها تعتمد على: Users','Buy, Sale, Customer, Supplier...')">
+        <span>User_Buy..User_Report</span> <span>الصلاحيات القديمة</span>
+    </div>
+    <div class="table-item" onclick="showDetail('User_BackUp','صلاحيات النسخ الاحتياطي','من يستطيع أخذ نسخة؟','يعتمد على: Users','TakeBackUp, Export_Data')">
+        <span>User_BackUp</span> <span>النسخ الاحتياطي</span>
+    </div>
+    <div class="table-item" onclick="showDetail('User_Activity_Log','سجل نشاط المستخدمين','من دخل؟ من عدل؟ متى؟ من أين؟','يعتمد على: Users','Action, Module, IPAddress')">
+        <span>User_Activity_Log</span> <span>سجل النشاط</span>
+    </div>
+</div>
+
+<!-- التنبيهات -->
+<div class="category-card alerts">
+    <h3>🔔 التنبيهات والسجلات</h3>
+    <div class="table-item" onclick="showDetail('Notifications','التنبيهات والإشعارات','مخزون منخفض! مستحقات متأخرة!','يعتمد على: Users','Notification_Type, Title, IsRead')">
+        <span>Notifications</span> <span>التنبيهات</span>
+    </div>
+    <div class="table-item" onclick="showDetail('Backup_Log','سجل النسخ الاحتياطي','متى أخذنا نسخة؟ هل نجحت؟','يعتمد على: Users','Backup_Type, Backup_Status')">
+        <span>Backup_Log</span> <span>سجل النسخ</span>
+    </div>
+</div>
+
+</div>
+
+<!-- لوحة التفاصيل -->
+<div id="detail-panel">
+    <button onclick="document.getElementById('detail-panel').style.display='none'">✕ إغلاق</button>
+    <h4 id="detail-title"></h4>
+    <div class="purpose" id="detail-purpose"></div>
+    <div class="why" id="detail-why"></div>
+    <div class="note" id="detail-note"></div>
+    <div class="fields" id="detail-fields"></div>
+</div>
+
+<script>
+function showDetail(name, purpose, why, note, fields) {
+    document.getElementById('detail-title').textContent = '📋 ' + name;
+    document.getElementById('detail-purpose').textContent = '🎯 ' + purpose;
+    document.getElementById('detail-why').textContent = '💡 ' + why;
+    document.getElementById('detail-note').textContent = '🔗 ' + note;
+    document.getElementById('detail-fields').textContent = '📝 الحقول الرئيسية: ' + fields;
+    document.getElementById('detail-panel').style.display = 'block';
+}
+</script>
+
+</body>
+</html>

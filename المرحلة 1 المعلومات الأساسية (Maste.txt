@@ -1,0 +1,82 @@
+المرحلة 1: المعلومات الأساسية (Master Data)
+├── Unit                    ← لا يعتمد على أحد
+├── Products_Group          ← يعتمد على نفسه (Parent)
+├── Store                   ← لا يعتمد على أحد
+├── Stock_Data              ← لا يعتمد على أحد
+├── Tax_Settings            ← لا يعتمد على أحد
+├── Deserved_Type           ← لا يعتمد على أحد
+├── Employee                ← لا يعتمد على أحد
+├── Customers               ← لا يعتمد على أحد
+└── Suppliers               ← لا يعتمد على أحد
+
+المرحلة 2: الإعدادات (جداول مستقلة)
+├── System_Settings         ← 🔒 لا علاقات
+├── OrderPrintData          ← 🔒 لا علاقات
+├── Currency                ← 🔒 لا علاقات
+└── Loyalty_Settings        ← 🔒 لا علاقات
+
+المرحلة 3: المستخدمين
+└── Users                   ← يعتمد على: Employee, Stock_Data
+
+المرحلة 4: المنتجات
+├── Products                ← يعتمد على: Products_Group, Unit, Tax_Settings
+├── Products_Unit           ← يعتمد على: Products, Unit
+├── Products_Qty            ← يعتمد على: Products, Store
+├── Random_Barcode          ← يعتمد على: Products
+└── Price_History           ← يعتمد على: Products, Users
+
+المرحلة 5: العمليات التجارية
+├── Buy_Header              ← يعتمد على: Suppliers, Users, Stock_Data
+├── Buy_Details             ← يعتمد على: Buy_Header, Products, Unit
+├── Sales_Header            ← يعتمد على: Customers, Users, Employee, Stock_Data
+├── Sales_Details           ← يعتمد على: Sales_Header, Products, Unit
+├── Returns_Header          ← يعتمد على: Customers, Suppliers, Users, Stock_Data
+├── Returns_Details         ← يعتمد على: Returns_Header, Products, Unit
+├── Purchase_Orders         ← يعتمد على: Suppliers, Users
+└── Purchase_Order_Details  ← يعتمد على: Purchase_Orders, Products
+
+المرحلة 6: الحركات المالية
+├── Customer_Payments       ← يعتمد على: Customers, Stock_Data, Users
+├── Supplier_Payments       ← يعتمد على: Suppliers, Stock_Data, Users
+├── Customer_Money          ← يعتمد على: Customers, Sales_Header
+├── Supplier_Money          ← يعتمد على: Suppliers, Buy_Header
+├── Sanad_Kabd              ← يعتمد على: Stock_Data, Users
+├── Sanad_Sarf              ← يعتمد على: Stock_Data, Users
+├── Stock_Insert            ← يعتمد على: Stock_Data, Users
+├── Stock_Pull              ← يعتمد على: Stock_Data, Users
+├── Stock_Transfire         ← يعتمد على: Stock_Data, Users
+├── StockBank_Transfire     ← يعتمد على: Stock_Data, Users
+└── Stock_Ledger            ← يعتمد على: Stock_Data, Users
+
+المرحلة 7: الموظفين
+├── Employee_BorrowMoney    ← يعتمد على: Employee, Users
+├── Employee_BorrowItems    ← يعتمد على: Employee, Products, Unit, Users
+├── Employee_Salary         ← يعتمد على: Employee, Stock_Data, Users
+├── Employee_SalaryMinus    ← يعتمد على: Employee, Employee_Salary, Users
+└── Employee_Bonus          ← يعتمد على: Employee, Employee_Salary, Stock_Data, Users
+
+المرحلة 8: المخزون المتقدم
+├── Products_Transfire      ← يعتمد على: Products, Store, Unit, Users
+├── Products_OutStore       ← يعتمد على: Products, Store, Unit, Users
+├── Inventory_Ledger        ← يعتمد على: Products, Store, Users
+├── Barcode_Print           ← يعتمد على: Products, Users
+└── Discount_Campaigns      ← لا يعتمد على أحد (ثم Discount_Campaign_Products)
+
+المرحلة 9: التقارير والسجلات
+├── Sales_Rb7h              ← يعتمد على: Sales_Header, Products, Users
+├── Taxes_Report            ← يعتمد على: Suppliers, Customers, Users
+├── Customer_Report         ← يعتمد على: Customers, Users
+├── Supplier_Report         ← يعتمد على: Suppliers, Users
+├── Deserved                ← يعتمد على: Deserved_Type, Stock_Data, Users
+├── Notifications           ← يعتمد على: Users
+├── Backup_Log              ← يعتمد على: Users
+└── User_Activity_Log       ← يعتمد على: Users
+
+المرحلة 10: الصلاحيات (القديمة - اختياري)
+├── User_Permissions        ← يعتمد على: Users
+├── User_Buy .. User_Report ← كلها تعتمد على: Users
+└── User_BackUp             ← يعتمد على: Users
+
+المرحلة 11: POS والولاء
+├── POS_Sessions            ← يعتمد على: Users, Stock_Data
+└── Loyalty_Points          ← يعتمد على: Customers
